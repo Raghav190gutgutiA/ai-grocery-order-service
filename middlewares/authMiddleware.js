@@ -2,19 +2,36 @@ const jwt = require("jsonwebtoken");
 
 exports.verifyToken = (req, res, next) => {
   try {
-    let token = null;
+    let token = req.cookies?.token;
 
-    if (req.cookies?.token) {
-      token = req.cookies.token;
-    } else if (req.headers.authorization?.startsWith("Bearer ")) {
-      token = req.headers.authorization.split(" ")[1];
+    if (!token) {
+      const authHeader =
+        req.headers.authorization;
+
+      if (
+        authHeader &&
+        authHeader.startsWith(
+          "Bearer "
+        )
+      ) {
+        token =
+          authHeader.split(
+            " "
+          )[1];
+      }
     }
 
     if (!token) {
-      return res.status(401).json({ message: "Unauthorized" });
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
 
     req.user = {
       id: decoded.id,
@@ -23,17 +40,39 @@ exports.verifyToken = (req, res, next) => {
 
     next();
   } catch (err) {
-    return res.status(401).json({ message: "Invalid token" });
+    return res.status(401).json({
+      success: false,
+      message:
+        "Invalid token",
+    });
   }
 };
 
-exports.isAdmin = (req, res, next) => {
+exports.isAdmin = (
+  req,
+  res,
+  next
+) => {
   try {
-    if (req.user.role !== "ADMIN") {
-      return res.status(403).json({ message: "Admin only" });
+    if (
+      req.user.role !==
+      "ADMIN"
+    ) {
+      return res
+        .status(403)
+        .json({
+          success: false,
+          message:
+            "Admin only",
+        });
     }
+
     next();
   } catch (err) {
-    return res.status(403).json({ message: "Unauthorized" });
+    return res.status(403).json({
+      success: false,
+      message:
+        "Unauthorized",
+    });
   }
 };

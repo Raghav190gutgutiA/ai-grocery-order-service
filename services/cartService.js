@@ -1,25 +1,30 @@
 const axios = require("axios");
 
-exports.getCart = async (userId) => {
+exports.getCart = async (
+  token
+) => {
   const res = await axios.get(
     `${process.env.CART_URL}/api/cart`,
     {
       headers: {
-        Authorization: userId
-      }
+        Authorization: `Bearer ${token}`,
+      },
     }
   );
+
   return res.data;
 };
 
-exports.clearCart = async (userId) => {
+exports.clearCart = async (
+  token
+) => {
   await axios.post(
     `${process.env.CART_URL}/api/cart/clear`,
     {},
     {
       headers: {
-        Authorization: userId
-      }
+        Authorization: `Bearer ${token}`,
+      },
     }
   );
 };

@@ -62,7 +62,7 @@ async function publishToQueue(queueName, data) {
     { persistent: true }
   );
 
-  console.log(`Message sent to queue: ${queueName}`);
+  console.log(`Message sent to queue: ${queueName},data`,data);
 }
 
 module.exports = {
